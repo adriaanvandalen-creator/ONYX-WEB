@@ -1,0 +1,11 @@
+node_modules
+.next
+.git
+.pgdata
+backups
+storage
+.env
+.env.*
+!.env.example
+coverage
+.next-*

@@ -1,0 +1,250 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ------------------------------------------------------------------ tokens
+   Neutral surfaces so photographs carry the colour. Violet, from the logo, is
+   the only accent and is kept for actions, focus and active states. */
+:root {
+  --onyx-void: #0b0b0c;
+  --onyx-black: #111113;
+  --onyx-panel: #18181b;
+  --onyx-purple: #6d28d9;
+  --onyx-violet: #a855f7;
+  --onyx-magenta: #d946ef;
+  --onyx-lilac: #c9b8fb;
+  --onyx-gold: #e3b04b;
+  --onyx-chrome-1: #ffffff;
+  --onyx-chrome-2: #cfcecb;
+  --onyx-chrome-3: #7d7b77;
+  --onyx-chrome-4: #ebe9e5;
+  --onyx-text: #f3f1ed;
+  --onyx-muted: #a5a29c;
+  --onyx-danger: #f04438;
+  --onyx-success: #2fb573;
+
+  /* Channel form of the same tokens, for alpha blending. */
+  --onyx-void-rgb: 11 11 12;
+  --onyx-black-rgb: 17 17 19;
+  --onyx-panel-rgb: 24 24 27;
+  --onyx-purple-rgb: 109 40 217;
+  --onyx-violet-rgb: 168 85 247;
+  --onyx-magenta-rgb: 217 70 239;
+  --onyx-lilac-rgb: 201 184 251;
+  --onyx-gold-rgb: 227 176 75;
+  --onyx-chrome-1-rgb: 255 255 255;
+  --onyx-chrome-2-rgb: 207 206 203;
+  --onyx-chrome-3-rgb: 125 123 119;
+  --onyx-chrome-4-rgb: 235 233 229;
+  --onyx-text-rgb: 243 241 237;
+  --onyx-muted-rgb: 165 162 156;
+  --onyx-danger-rgb: 240 68 56;
+  --onyx-success-rgb: 47 181 115;
+
+  /* Dashboard charts. Every pair passes the colour-blind and contrast checks on --onyx-black. */
+  --chart-1: #8b5cf0;
+  --chart-2: #c49200;
+  --chart-3: #12b090;
+  --chart-4: #d9483c;
+  --chart-rest: #7d7b77;
+
+  --ease-onyx: cubic-bezier(0.215, 0.61, 0.355, 1);
+  --ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-leave: cubic-bezier(0.4, 0, 1, 1);
+  --ease-snap: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --header-h: 84px;
+}
+
+/* Shown until Anton arrives. The width was measured against the site's own headings (Anton is 0.67 to 0.71 of Arial). */
+@font-face {
+  font-family: "Anton Stand-in";
+  src: local("Arial"), local("Liberation Sans"), local("Roboto");
+  size-adjust: 69%;
+  ascent-override: 170%;
+  descent-override: 47.6%;
+  line-gap-override: 0%;
+}
+
+@layer base {
+  * { @apply border-line; }
+  html { background: var(--onyx-void); color-scheme: dark; scroll-padding-top: calc(var(--header-h) + 16px); -webkit-text-size-adjust: 100%; }
+  body { @apply bg-void font-sans text-[1.0625rem] text-text antialiased; overflow-x: clip; }
+  h1, h2, h3, h4 { text-wrap: balance; }
+  p { text-wrap: pretty; }
+  /* A long word or a scrolling row may not stretch its column, and the page with it. */
+  .grid > * { min-width: 0; }
+  ::selection { background: var(--onyx-purple); color: var(--onyx-chrome-1); }
+  :focus-visible { outline: 2px solid var(--onyx-violet); outline-offset: 3px; }
+  [data-radix-popper-content-wrapper] { z-index: 80 !important; }
+  html { scrollbar-color: var(--onyx-chrome-3) var(--onyx-void); scrollbar-width: thin; }
+  html.lenis, html.lenis body { height: auto; }
+  .lenis.lenis-smooth { scroll-behavior: auto !important; }
+  .lenis.lenis-stopped { overflow: clip; }
+  input:-webkit-autofill, textarea:-webkit-autofill { -webkit-text-fill-color: var(--onyx-text); box-shadow: 0 0 0 1000px var(--onyx-panel) inset; }
+}
+
+@layer components {
+  .display { @apply font-display uppercase; letter-spacing: 0.002em; line-height: 1; }
+  .tabular { font-variant-numeric: tabular-nums; }
+
+  /* ------------------------------------------------------------- panels
+     A flat surface with a hairline edge. --cut-fill and --cut-line recolour it. */
+  .cut { position: relative; --cut-fill: var(--onyx-black); --cut-line: rgb(var(--onyx-chrome-1-rgb) / 0.12); background: var(--cut-fill); box-shadow: inset 0 0 0 1px var(--cut-line); }
+  .cut-solid { --cut-fill: var(--onyx-panel); }
+  .cut-deep { --cut-fill: var(--onyx-black); }
+  .cut-gold { --cut-line: rgb(var(--onyx-gold-rgb) / 0.55); }
+
+  .glass { background: rgb(var(--onyx-void-rgb) / 0.9); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+
+  /* ------------------------------------------------------------- inputs */
+  .field {
+    @apply w-full rounded-none border border-chrome-1/20 bg-void px-3.5 py-2.5 text-base text-text placeholder:text-muted/70;
+    transition: border-color 180ms, box-shadow 180ms;
+  }
+  .field:hover { border-color: rgb(var(--onyx-chrome-1-rgb) / 0.38); }
+  .field:focus { outline: none; border-color: var(--onyx-violet); box-shadow: 0 0 0 1px var(--onyx-violet); }
+  .field[aria-invalid="true"] { border-color: var(--onyx-danger); }
+  .field:disabled { opacity: 0.55; cursor: not-allowed; }
+  select.field { appearance: none; padding-right: 2.4rem; background-image: linear-gradient(45deg, transparent 50%, var(--onyx-muted) 50%), linear-gradient(135deg, var(--onyx-muted) 50%, transparent 50%); background-size: 6px 6px; background-position: right 19px center, right 13px center; background-repeat: no-repeat; }
+  select.field option { background: var(--onyx-panel); color: var(--onyx-text); }
+
+  /* ------------------------------------------------------------- links */
+  .nav-link { position: relative; }
+  .nav-link::after { content: ""; position: absolute; left: 0; right: 0; bottom: -6px; height: 2px; background: var(--onyx-chrome-1); transform: scaleX(0); transform-origin: right; transition: transform 320ms var(--ease-onyx); }
+  .nav-link:hover::after, .nav-link[aria-current="page"]::after { transform: scaleX(1); transform-origin: left; }
+  .text-link { @apply font-semibold text-text underline decoration-chrome-1/35 decoration-1 underline-offset-[6px]; transition: text-decoration-color 180ms; }
+  .text-link:hover { text-decoration-color: var(--onyx-chrome-1); }
+}
+
+@layer components {
+  /* Press feedback lands at once and springs back. Colour eases separately. */
+  .press { transition: color 180ms, background-color 180ms, border-color 180ms, opacity 180ms, transform 220ms var(--ease-snap); }
+  .press:active { transform: scale(0.97); transition-duration: 60ms; }
+}
+
+@layer utilities {
+  .no-scrollbar { scrollbar-width: none; }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+  .mask-fade-x { -webkit-mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent); mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent); }
+  .preserve-3d { transform-style: preserve-3d; }
+}
+
+/* ------------------------------------------------------------------ motion
+   html[data-motion] is written by one inline script and kept current by the
+   MotionProvider. Hidden starting states only exist under "full", so reduced
+   motion (and no JavaScript) always shows the finished page. */
+html[data-motion="full"] .reveal { opacity: 0; transform: translate3d(0, 64px, 0); transition: opacity 620ms var(--ease-onyx), transform 900ms var(--ease-onyx); transition-delay: var(--delay, 0ms); }
+html[data-motion="full"] .reveal[data-in] { opacity: 1; transform: none; }
+
+.split { display: inline-block; white-space: nowrap; }
+html[data-motion="full"] .split { overflow: clip; overflow-clip-margin: 0.04em; }
+html[data-motion="full"] .split-unit { transform: translate3d(0, 108%, 0); }
+html[data-motion="full"] [data-in] > .split .split-unit,
+html[data-motion="full"] [data-auto] > .split .split-unit { animation: unit-in 900ms var(--ease-onyx) forwards; animation-delay: calc(var(--i) * var(--step, 45ms) + var(--delay, 0ms)); }
+@keyframes unit-in { to { transform: none; } }
+
+.photo { transition: transform 900ms var(--ease-onyx); }
+html[data-motion="full"] :is(.group:hover, .group:focus-within) .photo { transform: scale(1.035); }
+html[data-motion="full"] .shot-in { animation: shot-in 2200ms var(--ease-onyx) both; }
+@keyframes shot-in { from { transform: scale(1.09); } }
+
+.swap-in { animation: swap-in 280ms var(--ease-enter) both; }
+@keyframes swap-in { from { opacity: 0; transform: translate3d(calc(var(--dir, 1) * 28px), 0, 0); } }
+.pop-in { animation: pop-in 220ms var(--ease-snap) both; }
+@keyframes pop-in { from { opacity: 0; transform: scale(0.6); } }
+
+.pulse-dot { animation: pulse-dot 2.2s ease-out infinite; }
+@keyframes pulse-dot { 0% { transform: scale(1); opacity: 0.7; } 70%, 100% { transform: scale(2.6); opacity: 0; } }
+.chevron-pulse { animation: chevron 1.8s ease-in-out 4; }
+@keyframes chevron { 0%, 100% { transform: translateY(-4px); opacity: 0.45; } 50% { transform: translateY(6px); opacity: 1; } }
+html[data-motion="full"] .rise { animation: rise 900ms var(--ease-onyx) both; animation-delay: var(--delay, 0ms); }
+@keyframes rise { from { opacity: 0; transform: translate3d(0, 24px, 0); } }
+/* For text people should be able to read at once: it moves but never hides. */
+html[data-motion="full"] .lift { animation: lift 900ms var(--ease-onyx) both; }
+@keyframes lift { from { transform: translate3d(0, 24px, 0); } }
+
+/* Line drawing: the path needs pathLength=1 and a [data-in] ancestor. */
+.draw { stroke-dasharray: 1; stroke-dashoffset: 0; }
+html[data-motion="full"] .draw { stroke-dashoffset: 1; }
+html[data-motion="full"] [data-in] .draw { stroke-dashoffset: 0; transition: stroke-dashoffset 1600ms var(--ease-onyx); transition-delay: var(--delay, 0ms); }
+
+/* Meters fill once from empty. The waiting bar slides until the page changes. */
+.meter-fill { animation: meter-fill 900ms var(--ease-onyx) both; }
+@keyframes meter-fill { from { stroke-dasharray: 0 1; } }
+.tick-draw { stroke-dasharray: 1; animation: tick-draw 620ms var(--ease-onyx) 260ms both; }
+@keyframes tick-draw { from { stroke-dashoffset: 1; } }
+.wait-bar { animation: wait-bar 1.4s ease-in-out infinite; }
+@keyframes wait-bar { from { transform: translateX(-100%); } to { transform: translateX(300%); } }
+
+/* ------------------------------------------------------------------ pointer
+   Only while the script in cursor.tsx is running, so nobody is ever left
+   without a pointer. White with a dark edge shows on any photograph. */
+html[data-pointer="custom"], html[data-pointer="custom"] * { cursor: none !important; }
+html[data-pointer="custom"] :is(input:not([type="checkbox"], [type="radio"], [type="button"], [type="submit"]), textarea, select, [contenteditable="true"]) { cursor: auto !important; }
+.cursor > div { position: absolute; left: 0; top: 0; will-change: transform; }
+.cursor i { position: absolute; border-radius: 50%; transition: transform 320ms var(--ease-onyx), opacity 180ms, background-color 180ms; }
+.cursor-dot i { left: -4px; top: -4px; width: 8px; height: 8px; background: var(--onyx-chrome-1); box-shadow: 0 0 0 2px rgb(var(--onyx-void-rgb) / 0.75); }
+.cursor-ring i { width: 42px; height: 42px; left: -21px; top: -21px; border: 2px solid var(--onyx-chrome-1); box-shadow: 0 0 0 1.5px rgb(var(--onyx-void-rgb) / 0.7), inset 0 0 0 1.5px rgb(var(--onyx-void-rgb) / 0.7); }
+.cursor-disc i { display: grid; place-items: center; width: 92px; height: 92px; left: -46px; top: -46px; background: var(--onyx-chrome-1); color: var(--onyx-void); font-style: normal; font-weight: 700; font-size: 1.05rem; transform: scale(0); }
+.cursor[data-mode="control"] .cursor-ring i { transform: scale(1.55); background: rgb(var(--onyx-chrome-1-rgb) / 0.2); }
+.cursor[data-mode="control"] .cursor-dot i { transform: scale(0.6); }
+.cursor[data-mode="label"] .cursor-ring i { transform: scale(2.2); opacity: 0; }
+.cursor[data-mode="label"] .cursor-dot i { opacity: 0; }
+.cursor[data-mode="label"] .cursor-disc i { transform: none; }
+.cursor[data-down]:not([data-mode="label"]) .cursor-ring i { transform: scale(0.75); }
+.cursor[data-down][data-mode="label"] .cursor-disc i { transform: scale(0.86); }
+.cursor:is([data-mode="off"], [data-mode="native"]) i { opacity: 0; transform: scale(0.4); }
+
+/* ------------------------------------------------------------------ staff cards */
+/* Two stacked prints. Fading the black and white one costs nothing; animating a filter repaints every frame. */
+.staff-mono { filter: grayscale(1) contrast(1.05); transition: opacity 520ms var(--ease-onyx); }
+:is(.staff-card:hover, .staff-card:focus-within) .staff-mono { opacity: 0; }
+@media (hover: none) { .staff-mono { display: none; } }
+
+/* Overlays (Radix) */
+.overlay-in[data-state="open"] { animation: fade-in 180ms ease-out; }
+.overlay-in[data-state="closed"] { animation: fade-out 130ms var(--ease-leave) forwards; }
+.panel-in[data-state="open"] { animation: panel-in 240ms var(--ease-enter); }
+.panel-in[data-state="closed"] { animation: panel-out 140ms var(--ease-leave) forwards; }
+.drawer-in[data-state="open"] { animation: drawer-in 320ms var(--ease-enter); }
+.drawer-in[data-state="closed"] { animation: drawer-out 200ms var(--ease-leave) forwards; }
+/* Opens to its own height without measuring: the single grid row grows from 0fr to 1fr. */
+.acc { display: grid; grid-template-rows: 1fr; }
+.acc > * { min-height: 0; overflow: hidden; }
+.acc[data-state="open"] { animation: acc-in 280ms var(--ease-enter); }
+.acc[data-state="closed"] { animation: acc-out 180ms var(--ease-leave) forwards; }
+/* Enter and exit need different names, or Radix thinks nothing changed and skips the exit. */
+@keyframes fade-in { from { opacity: 0; } }
+@keyframes fade-out { to { opacity: 0; } }
+@keyframes panel-in { from { opacity: 0; transform: translate(-50%, -47%) scale(0.97); } }
+@keyframes panel-out { to { opacity: 0; transform: translate(-50%, -49%) scale(0.98); } }
+@keyframes drawer-in { from { transform: translateX(100%); } }
+@keyframes drawer-out { to { transform: translateX(100%); } }
+@keyframes acc-in { from { grid-template-rows: 0fr; opacity: 0; } }
+@keyframes acc-out { from { grid-template-rows: 1fr; } to { grid-template-rows: 0fr; opacity: 0; } }
+
+/* ------------------------------------------------------------------ reduced motion
+   Turned down, not off. Movement, zoom and loops go. Short fades, colour
+   changes, focus rings and loading spinners stay, so nothing teleports.
+   0.01ms rather than 0 keeps animationend and transitionend firing. */
+html[data-motion="reduced"] *, html[data-motion="reduced"] *::before, html[data-motion="reduced"] *::after {
+  animation-duration: 0.01ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important;
+  transition-property: opacity, color, background-color, border-color, text-decoration-color, outline-color, box-shadow !important;
+  transition-duration: 160ms !important; transition-delay: 0ms !important; scroll-behavior: auto !important;
+}
+html[data-motion="reduced"] .reveal { opacity: 0; transition: opacity; }
+html[data-motion="reduced"] .reveal[data-in] { opacity: 1; }
+html[data-motion="reduced"] :is(.overlay-in, .panel-in, .drawer-in, .acc)[data-state="open"], html[data-motion="reduced"] :is(.rise, .swap-in, .pop-in) { animation: fade-in 160ms ease-out both !important; }
+html[data-motion="reduced"] :is(.overlay-in, .panel-in, .drawer-in, .acc)[data-state="closed"] { animation: fade-out 110ms ease-in forwards !important; }
+html[data-motion="reduced"] .animate-spin { animation: spin 900ms linear infinite !important; }
+html[data-motion="reduced"] .pulse-dot { opacity: 0; }
+html[data-motion="reduced"] .wait-bar { width: 100%; animation: wait-pulse 1.6s ease-in-out infinite !important; }
+@keyframes wait-pulse { 50% { opacity: 0.35; } }
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-motion]) * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}
+
+@media print {
+  header, footer, .no-print { display: none !important; }
+  body { background: white; color: black; }
+}

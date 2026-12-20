@@ -1,0 +1,60 @@
+services:
+  db:
+    image: mariadb:11.8
+    restart: unless-stopped
+    environment:
+      MARIADB_USER: onyx
+      MARIADB_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env}
+      MARIADB_DATABASE: onyx
+      MARIADB_RANDOM_ROOT_PASSWORD: "1"
+    volumes:
+      - dbdata:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  migrate:
+    build: { context: ., target: migrate }
+    environment:
+      DATABASE_URL: mysql://onyx:${DB_PASSWORD}@db:3306/onyx
+    depends_on:
+      db: { condition: service_healthy }
+    restart: "no"
+
+  app:
+    build:
+      context: .
+      target: runner
+      args:
+        MEDIA_HOSTS: ${MEDIA_HOSTS:-}
+        ANALYTICS_SRC: ${ANALYTICS_SRC:-}
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATABASE_URL: mysql://onyx:${DB_PASSWORD}@db:3306/onyx
+      STORAGE_LOCAL_DIR: /app/storage/uploads
+    ports:
+      - "${APP_PORT:-3000}:3000"
+    volumes:
+      - uploads:/app/storage
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+
+  # Nightly reconciliation at 02:15 SAST.
+  cron:
+    image: alpine:3.21
+    restart: unless-stopped
+    environment:
+      CRON_SECRET: ${CRON_SECRET:?set CRON_SECRET in .env}
+      TZ: Africa/Johannesburg
+    command: >
+      sh -c "apk add --no-cache curl tzdata >/dev/null &&
+      echo '15 2 * * * curl -fsS -X POST -H \"Authorization: Bearer '\"$$CRON_SECRET\"'\" http://app:3000/api/cron/reconcile' | crontab - &&
+      crond -f -l 8"
+    depends_on: [app]
+
+volumes:
+  dbdata:
+  uploads:
